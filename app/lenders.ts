@@ -2,6 +2,7 @@ import { additions } from "./research-data";
 import { newListings } from "./research-expansion";
 import { linkedinListings } from "./research-linkedin";
 import { privateMoneyListings } from "./research-private-money";
+import { latestListings } from "./research-latest";
 import type { AccessType, EvidenceLink, FundingRole, ProgramGroup, UnitRange } from "./research-types";
 
 export type Lender = {
@@ -9,6 +10,7 @@ export type Lender = {
   newListing?: boolean;
   linkedinListing?: boolean;
   privateMoneyListing?: boolean;
+  latestListing?: boolean;
   name: string;
   initials: string;
   channel: string;
@@ -215,10 +217,11 @@ const originalEvidence: Record<string, Pick<Lender, "role" | "group" | "access" 
   },
 };
 
-const recentListings = [...newListings, ...linkedinListings, ...privateMoneyListings];
+const recentListings = [...newListings, ...linkedinListings, ...privateMoneyListings, ...latestListings];
 const newListingIds = new Set(recentListings.map((listing) => listing.id));
 const linkedinListingIds = new Set(linkedinListings.map((listing) => listing.id));
-const privateMoneyListingIds = new Set(privateMoneyListings.map((listing) => listing.id));
+const privateMoneyListingIds = new Set([...privateMoneyListings, ...latestListings.filter((listing) => listing.group === "Private capital")].map((listing) => listing.id));
+const latestListingIds = new Set(latestListings.map((listing) => listing.id));
 
 export const lenders: Lender[] = [
   ...initialLenders.map((lender) => ({
@@ -233,6 +236,7 @@ export const lenders: Lender[] = [
     newListing: newListingIds.has(listing.id),
     linkedinListing: linkedinListingIds.has(listing.id),
     privateMoneyListing: privateMoneyListingIds.has(listing.id),
+    latestListing: latestListingIds.has(listing.id),
     id: listing.id,
     name: listing.name,
     initials: listing.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase(),
