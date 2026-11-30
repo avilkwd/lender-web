@@ -1,12 +1,14 @@
 import { additions } from "./research-data";
 import { newListings } from "./research-expansion";
 import { linkedinListings } from "./research-linkedin";
+import { privateMoneyListings } from "./research-private-money";
 import type { AccessType, EvidenceLink, FundingRole, ProgramGroup, UnitRange } from "./research-types";
 
 export type Lender = {
   id: string;
   newListing?: boolean;
   linkedinListing?: boolean;
+  privateMoneyListing?: boolean;
   name: string;
   initials: string;
   channel: string;
@@ -39,7 +41,7 @@ export type Lender = {
 
 const nyNj = "New York is excluded on this program. New Jersey requires 720 FICO and caps LTV at 70% on purchases and 65% on refinances.";
 
-export const researchDate = "November 24, 2026";
+export const researchDate = "November 30, 2026";
 export const bffRateSheet = "https://www.bffws.com/api/media/file/Non-QM%20Rate%20Sheet%2011232026.pdf";
 
 const initialLenders: Omit<Lender, "role" | "group" | "access" | "fundingEvidence">[] = [
@@ -213,9 +215,10 @@ const originalEvidence: Record<string, Pick<Lender, "role" | "group" | "access" 
   },
 };
 
-const recentListings = [...newListings, ...linkedinListings];
+const recentListings = [...newListings, ...linkedinListings, ...privateMoneyListings];
 const newListingIds = new Set(recentListings.map((listing) => listing.id));
 const linkedinListingIds = new Set(linkedinListings.map((listing) => listing.id));
+const privateMoneyListingIds = new Set(privateMoneyListings.map((listing) => listing.id));
 
 export const lenders: Lender[] = [
   ...initialLenders.map((lender) => ({
@@ -229,6 +232,7 @@ export const lenders: Lender[] = [
   ...[...additions, ...recentListings].map((listing): Lender => ({
     newListing: newListingIds.has(listing.id),
     linkedinListing: linkedinListingIds.has(listing.id),
+    privateMoneyListing: privateMoneyListingIds.has(listing.id),
     id: listing.id,
     name: listing.name,
     initials: listing.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase(),
